@@ -1,0 +1,53 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Patient {
+  id            String           @id @default(uuid())
+  healthCard    String           @unique
+  firstName     String
+  lastName      String?
+  dateOfBirth   DateTime?
+  prescriptions Prescription[]
+  history       MedicalHistory[]
+  accounts      Account[]
+}
+
+model Prescription {
+  id                  String   @id @default(uuid())
+  patient             Patient  @relation(fields: [patientId], references: [id])
+  patientId           String
+  drug                String
+  strength            String?
+  directions          String?
+  startDate           DateTime?
+  endDate             DateTime?
+  prescribingProvider String?
+  pharmacyName        String?
+}
+
+model MedicalHistory {
+  id          String   @id @default(uuid())
+  patient     Patient  @relation(fields: [patientId], references: [id])
+  patientId   String
+  type        String
+  description String
+  recordedAt  DateTime?
+  source      String?
+}
+
+model Account {
+  id              String   @id @default(uuid())
+  patient         Patient  @relation(fields: [patientId], references: [id])
+  patientId       String
+  email           String   @unique
+  phone           String?
+  passwordHash    String
+  closestPharmacy String?
+  createdAt       DateTime @default(now())
+}
