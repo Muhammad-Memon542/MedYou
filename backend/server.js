@@ -3,421 +3,410 @@ require("dotenv").config();
 
 const express = require("express");
 const cors = require("cors");
-const { PrismaClient } = require("@prisma/client");
-const { v4: uuid } = require("uuid");
+const crypto = require("crypto");
 
 const app = express();
+const PORT = process.env.PORT || 4000;
 
-// Prisma client – force correct DB user if .env somehow fails
-const prisma = new PrismaClient({
-  datasources: {
-    db: {
-      url:
-        process.env.DATABASE_URL ||
-        "postgresql://muhammadmemon@localhost:5432/medyou_db?schema=public",
-    },
-  },
-});
-
-const PORT = 4000;
-
-// Allow Vite dev server to talk to this API
-app.use(cors({ origin: "http://localhost:5173" }));
+// ---------- MIDDLEWARE ----------
+app.use(
+  cors({
+    origin: "http://localhost:5173", // Vite dev server
+    credentials: true,
+  })
+);
 app.use(express.json());
 
-// In-memory session store (mock auth)
-const sessions = new Map(); // token -> accountId
+// ---------- IN-MEMORY DATA STORES ----------
 
-function normalizeHealthCard(hc) {
-  return (hc || "").replace(/\s+/g, "").toUpperCase();
+// Sessions: token -> accountId
+const sessions = new Map();
+
+// Accounts: accountId -> account object
+const accounts = new Map();
+
+// Pre-loaded patients keyed by health card number.
+// These are the “real” records your signup links into.
+const preloadedPatients = new Map([
+    [
+      "1234-567-890",
+      {
+        patientId: "p-1234",
+        patient: {
+          firstName: "Aisha",
+          lastName: "Khan",
+          dateOfBirth: "1998-06-15",
+          healthCardNumber: "1234-567-890",
+        },
+        prescriptions: [
+          {
+            id: "rx-1",
+            drug: "Atorvastatin",
+            strength: "20 mg",
+            directions: "Take 1 tablet by mouth once daily",
+            // how many times per day the patient takes it
+            dailyDoses: 1,
+  
+            // NEW: how long this prescription is intended to last
+            durationDays: 14,          // e.g. 14-day supply
+  
+            // NEW: how many pills per dose
+            pillsPerDose: 1,           // 1 tablet each time
+  
+            // NEW: total pills dispensed for this prescription
+            // totalPills = dailyDoses * durationDays * pillsPerDose
+            totalPills: 14,            // 1 * 14 * 1
+  
+            // you can still keep a mutable field for remaining pills
+            remainingPills: 14,
+  
+            // optional: dates to help your pill-tracking and history views
+            startDate: "2025-03-10",   // when the pack was dispensed
+            endDate: "2025-03-23",     // last intended day (inclusive)
+  
+            prescriber: "Dr. H. Rahman",
+            pharmacy: { name: "Shoppers Drug Mart #1234" },
+          },
+          {
+            id: "rx-2",
+            drug: "Metformin",
+            strength: "500 mg",
+            directions: "Take 1 tablet twice daily with food",
+            dailyDoses: 2,
+  
+            // Example of a 7-day prescription
+            durationDays: 7,
+            pillsPerDose: 1,
+            totalPills: 14,            // 2 doses/day * 7 days * 1 pill
+  
+            remainingPills: 14,
+  
+            startDate: "2025-03-15",
+            endDate: "2025-03-21",
+  
+            prescriber: "Dr. H. Rahman",
+            pharmacy: { name: "Shoppers Drug Mart #1234" },
+          },
+        ],
+        history: [
+          {
+            id: "hx-1",
+            title: "Annual Checkup",
+            description: "Routine annual physical exam with bloodwork.",
+            type: "appointment",
+            date: "2025-03-22",
+            recordedAt: "2025-03-22T09:00:00.000Z",
+            source: "Family physician",
+          },
+          {
+            id: "hx-2",
+            title: "Blood Pressure Follow-up",
+            description:
+              "Follow-up visit for hypertension, medication adjusted.",
+            type: "appointment",
+            date: "2025-01-10",
+            recordedAt: "2025-01-10T14:30:00.000Z",
+            source: "Family physician",
+          },
+        ],
+        closestPharmacy: "Shoppers Drug Mart #1234",
+      },
+    ],
+    [
+      "9999-888-777",
+      {
+        patientId: "p-9999",
+        patient: {
+          firstName: "Omar",
+          lastName: "Patel",
+          dateOfBirth: "2000-11-03",
+          healthCardNumber: "9999-888-777",
+        },
+        prescriptions: [
+          {
+            id: "rx-3",
+            drug: "Sertraline",
+            strength: "50 mg",
+            directions: "Take 1 tablet by mouth once daily in the morning",
+            dailyDoses: 1,
+  
+            // Example of a 28-day (monthly) prescription
+            durationDays: 28,
+            pillsPerDose: 1,
+            totalPills: 28,
+  
+            remainingPills: 28,
+  
+            startDate: "2025-04-01",
+            endDate: "2025-04-28",
+  
+            prescriber: "Dr. L. Wong",
+            pharmacy: { name: "Rexall Pharmacy #88" },
+          },
+        ],
+        history: [
+          {
+            id: "hx-3",
+            title: "Mental Health Intake",
+            description:
+              "Initial appointment to assess anxiety and low mood.",
+            type: "appointment",
+            date: "2025-04-05",
+            recordedAt: "2025-04-05T13:00:00.000Z",
+            source: "Mental health clinic",
+          },
+        ],
+        closestPharmacy: "Rexall Pharmacy #88",
+      },
+    ],
+  ]);
+
+// Pill log store:
+//
+// key: `${patientId}:${dateKey}` -> {
+//   [rxKey]: {
+//     [slotId]: { taken: true, takenAt: ISOString }
+//   }
+// }
+const pillLogStore = new Map();
+
+function getDateKey(date) {
+  return (date || new Date()).toISOString().slice(0, 10);
 }
 
-function sanitizeAccount(account, patient) {
-  const hc = patient.healthCard;
-  return {
-    id: account.id,
-    email: account.email,
-    phone: account.phone,
-    closestPharmacy: account.closestPharmacy,
-    patient: {
-      id: patient.id,
-      firstName: patient.firstName,
-      lastName: patient.lastName,
-      dateOfBirth: patient.dateOfBirth,
-      healthCardMasked:
-        hc.slice(0, 3) + " **** " + hc.slice(-3),
-    },
-  };
+function generateToken() {
+  return crypto.randomBytes(24).toString("hex");
 }
 
-/**
- * Seed demo patients & data:
- * - ABC1234567  -> Sara Test (plus demo login account)
- * - ON99887766  -> Alex Chen (diabetes + hypertension)
- * - BC44556677  -> Maria Singh (asthma + migraine)
- *
- * Only Sara has a pre-made account (demo@medyou.ca).
- * The others are just patient records. When you sign up
- * with those health cards, the new MedYou account links
- * to the existing patient + prescriptions + history.
- */
-async function ensureDemoData() {
-  const seeds = [
-    {
-      healthCard: "ABC1234567",
-      firstName: "Sara",
-      lastName: "Test",
-      dateOfBirth: new Date("1999-04-12"),
-      prescriptions: [
-        {
-          drug: "Metformin",
-          strength: "500 mg",
-          directions: "Take 1 tablet twice daily with meals",
-          startDate: new Date("2024-01-10"),
-          prescribingProvider: "Dr. Patel",
-          pharmacyName: "Shoppers Drug Mart - Dundas & Mississauga Rd",
-        },
-        {
-          drug: "Ventolin HFA",
-          strength: "100 mcg",
-          directions: "2 puffs as needed for shortness of breath",
-          startDate: new Date("2023-11-02"),
-          prescribingProvider: "Dr. Lee",
-          pharmacyName: "Shoppers Drug Mart - Dundas & Mississauga Rd",
-        },
-      ],
-      history: [
-        {
-          type: "diagnosis",
-          description: "Type 2 Diabetes",
-          recordedAt: new Date("2022-09-01"),
-          source: "Family physician EMR",
-        },
-        {
-          type: "allergy",
-          description: "Penicillin (rash)",
-          recordedAt: new Date("2018-03-15"),
-          source: "Hospital record",
-        },
-      ],
-      // Also create demo login account for this patient
-      createDemoAccount: true,
-      demoEmail: "demo@medyou.ca",
-      demoPassword: "Demo1234!",
-      demoPhone: "647-555-0000",
-      demoPharmacy: "Shoppers Drug Mart - Dundas & Mississauga Rd",
-    },
-    {
-      healthCard: "ON99887766",
-      firstName: "Alex",
-      lastName: "Chen",
-      dateOfBirth: new Date("1988-07-23"),
-      prescriptions: [
-        {
-          drug: "Jardiance",
-          strength: "10 mg",
-          directions: "Take 1 tablet once daily in the morning",
-          startDate: new Date("2023-09-15"),
-          prescribingProvider: "Dr. Kaur",
-          pharmacyName: "Rexall - Mississauga Rd",
-        },
-        {
-          drug: "Ramipril",
-          strength: "5 mg",
-          directions: "Take 1 capsule at bedtime",
-          startDate: new Date("2022-11-05"),
-          prescribingProvider: "Dr. Kaur",
-          pharmacyName: "Rexall - Mississauga Rd",
-        },
-      ],
-      history: [
-        {
-          type: "diagnosis",
-          description: "Hypertension",
-          recordedAt: new Date("2020-03-10"),
-          source: "Family physician EMR",
-        },
-        {
-          type: "lab",
-          description: "Elevated A1C (7.9%)",
-          recordedAt: new Date("2023-08-30"),
-          source: "Outpatient lab",
-        },
-      ],
-    },
-    {
-      healthCard: "BC44556677",
-      firstName: "Maria",
-      lastName: "Singh",
-      dateOfBirth: new Date("1995-01-05"),
-      prescriptions: [
-        {
-          drug: "Flovent Diskus",
-          strength: "125 mcg",
-          directions: "1 inhalation twice daily",
-          startDate: new Date("2021-05-12"),
-          prescribingProvider: "Dr. Rahman",
-          pharmacyName: "Loblaw Pharmacy - Downtown",
-        },
-        {
-          drug: "Sumatriptan",
-          strength: "50 mg",
-          directions: "Take 1 tablet at onset of migraine, may repeat once",
-          startDate: new Date("2022-02-20"),
-          prescribingProvider: "Dr. Rahman",
-          pharmacyName: "Loblaw Pharmacy - Downtown",
-        },
-      ],
-      history: [
-        {
-          type: "diagnosis",
-          description: "Mild persistent asthma",
-          recordedAt: new Date("2019-10-01"),
-          source: "Respiratory clinic",
-        },
-        {
-          type: "diagnosis",
-          description: "Migraine without aura",
-          recordedAt: new Date("2021-01-15"),
-          source: "Neurology clinic",
-        },
-      ],
-    },
-  ];
+// ---------- AUTH MIDDLEWARE ----------
 
-  console.log("🔧 Seeding mock patient data…");
+function requireAuth(req, res, next) {
+  const authHeader = req.headers.authorization || "";
+  const [scheme, token] = authHeader.split(" ");
 
-  for (const seed of seeds) {
-    const hc = seed.healthCard;
-    let patient = await prisma.patient.findUnique({
-      where: { healthCard: hc },
-    });
-
-    if (!patient) {
-      patient = await prisma.patient.create({
-        data: {
-          healthCard: hc,
-          firstName: seed.firstName,
-          lastName: seed.lastName,
-          dateOfBirth: seed.dateOfBirth,
-          prescriptions: {
-            create: seed.prescriptions,
-          },
-          history: {
-            create: seed.history,
-          },
-        },
-      });
-      console.log(`  • Seeded patient ${seed.firstName} (${hc})`);
-    }
-
-    // If this seed also defines a demo login account, make sure it exists
-    if (seed.createDemoAccount) {
-      const existingAccount = await prisma.account.findUnique({
-        where: { email: seed.demoEmail },
-      });
-
-      if (!existingAccount) {
-        await prisma.account.create({
-          data: {
-            patientId: patient.id,
-            email: seed.demoEmail,
-            phone: seed.demoPhone,
-            passwordHash: seed.demoPassword, // plain text for demo only
-            closestPharmacy: seed.demoPharmacy,
-          },
-        });
-        console.log(
-          `  • Created demo login for ${seed.firstName}: ${seed.demoEmail}`
-        );
-      }
-    }
-  }
-
-  console.log("\n📋 Preloaded health card numbers for demo linking:");
-  console.log("  - ABC1234567  (Sara Test – also has demo login)");
-  console.log("  - ON99887766  (Alex Chen – link by signing up)");
-  console.log("  - BC44556677  (Maria Singh – link by signing up)\n");
-
-  console.log("Demo login ready:");
-  console.log("  email:    demo@medyou.ca");
-  console.log("  password: Demo1234!");
-}
-
-// --- Auth middleware ---
-
-async function requireAuth(req, res, next) {
-  const auth = req.headers.authorization || "";
-  const [, token] = auth.split(" ");
-
-  if (!token || !sessions.has(token)) {
-    return res.status(401).json({ error: "Unauthorized (missing or invalid token)." });
+  if (scheme !== "Bearer" || !token) {
+    return res.status(401).json({ error: "Missing or invalid Authorization" });
   }
 
   const accountId = sessions.get(token);
-  const account = await prisma.account.findUnique({ where: { id: accountId } });
+  if (!accountId) {
+    return res.status(401).json({ error: "Invalid session token" });
+  }
+
+  const account = accounts.get(accountId);
   if (!account) {
-    return res.status(401).json({ error: "Session account not found." });
+    return res.status(401).json({ error: "Account not found" });
   }
 
   req.account = account;
+  req.token = token;
   next();
 }
 
-// --- Routes ---
+// ---------- AUTH / ACCOUNT ROUTES ----------
 
-app.get("/api/health", (_req, res) => {
-  res.json({ ok: true, message: "MedYou mock API running with Postgres+Prisma" });
-});
-
-// Signup – links to existing seeded patient if health card matches
-app.post("/api/signup", async (req, res) => {
-  const { fullName, healthCard, closestPharmacy, phone, email, password } = req.body;
-
-  if (!fullName || !healthCard || !phone || !email || !password) {
-    return res.status(400).json({ error: "Missing required fields." });
-  }
-
-  const normHC = normalizeHealthCard(healthCard);
-  const [firstName, ...rest] = fullName.trim().split(" ");
-  const lastName = rest.join(" ");
-
+// POST /api/signup
+// body: { email, password, healthCardNumber }
+app.post("/api/signup", (req, res) => {
   try {
-    // If a patient already exists with this health card (from seed),
-    // link to that. Otherwise create a new, empty patient record.
-    let patient = await prisma.patient.findUnique({
-      where: { healthCard: normHC },
-    });
+    const { email, password, healthCardNumber } = req.body || {};
 
-    if (!patient) {
-      patient = await prisma.patient.create({
-        data: {
-          healthCard: normHC,
-          firstName: firstName || "Unknown",
-          lastName: lastName || "",
-        },
-      });
+    if (!email || !password || !healthCardNumber) {
+      return res
+        .status(400)
+        .json({ error: "email, password, and healthCardNumber are required." });
     }
 
-    const existingAccount = await prisma.account.findUnique({
-      where: { email },
-    });
-
-    if (existingAccount) {
-      return res.status(409).json({ error: "An account with this email already exists." });
+    // Simple duplication check
+    for (const acc of accounts.values()) {
+      if (acc.email === email) {
+        return res.status(400).json({ error: "Email already registered." });
+      }
     }
 
-    const account = await prisma.account.create({
-      data: {
-        patientId: patient.id,
-        email,
-        phone,
-        passwordHash: password, // TODO: hash in real app
-        closestPharmacy,
+    const preload = preloadedPatients.get(healthCardNumber);
+    if (!preload) {
+      return res
+        .status(404)
+        .json({ error: "No records found for that health card number." });
+    }
+
+    const accountId = `acc-${crypto.randomUUID()}`;
+
+    const account = {
+      accountId,
+      email,
+      password, // NOTE: plain text for demo only; hash in real project
+      patientId: preload.patientId,
+      patient: preload.patient,
+      prescriptions: preload.prescriptions,
+      history: preload.history,
+      closestPharmacy: preload.closestPharmacy,
+      createdAt: new Date().toISOString(),
+    };
+
+    accounts.set(accountId, account);
+
+    const token = generateToken();
+    sessions.set(token, accountId);
+
+    return res.json({
+      token,
+      account: {
+        accountId: account.accountId,
+        email: account.email,
+        patient: account.patient,
+        patientId: account.patientId,
+        closestPharmacy: account.closestPharmacy,
       },
     });
-
-    const token = `mock-${uuid()}`;
-    sessions.set(token, account.id);
-
-    return res.status(201).json({
-      token,
-      account: sanitizeAccount(account, patient),
-    });
   } catch (err) {
-    console.error("Signup error", err);
-    return res.status(500).json({ error: "Internal error during signup." });
+    console.error("Signup error:", err);
+    res.status(500).json({ error: "Signup failed." });
   }
 });
 
-// Login
-app.post("/api/login", async (req, res) => {
-  const { email, password } = req.body;
-
+// POST /api/login
+// body: { email, password }
+app.post("/api/login", (req, res) => {
   try {
-    const account = await prisma.account.findUnique({
-      where: { email },
-    });
+    const { email, password } = req.body || {};
+    if (!email || !password) {
+      return res.status(400).json({ error: "email and password are required." });
+    }
 
-    if (!account || account.passwordHash !== password) {
+    let account = null;
+    for (const acc of accounts.values()) {
+      if (acc.email === email && acc.password === password) {
+        account = acc;
+        break;
+      }
+    }
+
+    if (!account) {
       return res.status(401).json({ error: "Invalid email or password." });
     }
 
-    const patient = await prisma.patient.findUnique({
-      where: { id: account.patientId },
-    });
-
-    const token = `mock-${uuid()}`;
-    sessions.set(token, account.id);
+    const token = generateToken();
+    sessions.set(token, account.accountId);
 
     res.json({
       token,
-      account: sanitizeAccount(account, patient),
-    });
-  } catch (err) {
-    console.error("Login error", err);
-    res.status(500).json({ error: "Internal error during login." });
-  }
-});
-
-// Prescriptions
-app.get("/api/me/prescriptions", requireAuth, async (req, res) => {
-  try {
-    const prescriptions = await prisma.prescription.findMany({
-      where: { patientId: req.account.patientId },
-    });
-    res.json({ prescriptions });
-  } catch (err) {
-    console.error("Prescriptions error", err);
-    res.status(500).json({ error: "Could not fetch prescriptions." });
-  }
-});
-
-// History
-app.get("/api/me/history", requireAuth, async (req, res) => {
-  try {
-    const history = await prisma.medicalHistory.findMany({
-      where: { patientId: req.account.patientId },
-    });
-    res.json({ history });
-  } catch (err) {
-    console.error("History error", err);
-    res.status(500).json({ error: "Could not fetch history." });
-  }
-});
-
-// Debug: lookup patient by health card
-app.get("/api/mock/patient-by-healthcard/:healthCard", async (req, res) => {
-  const hc = normalizeHealthCard(req.params.healthCard);
-  try {
-    const patient = await prisma.patient.findUnique({
-      where: { healthCard: hc },
-      include: {
-        prescriptions: true,
-        history: true,
+      account: {
+        accountId: account.accountId,
+        email: account.email,
+        patient: account.patient,
+        patientId: account.patientId,
+        closestPharmacy: account.closestPharmacy,
       },
     });
-
-    if (!patient) {
-      return res.status(404).json({ error: "No patient found with that health card." });
-    }
-
-    res.json(patient);
   } catch (err) {
-    console.error("Mock lookup error", err);
-    res.status(500).json({ error: "Error looking up patient." });
+    console.error("Login error:", err);
+    res.status(500).json({ error: "Login failed." });
   }
 });
 
-// Start server
-async function start() {
-  await ensureDemoData();
-  app.listen(PORT, () => {
-    console.log(`MedYou mock API listening on http://localhost:${PORT}`);
+// GET /api/me
+// Returns current account profile (without password)
+app.get("/api/me", requireAuth, (req, res) => {
+  const acc = req.account;
+  res.json({
+    accountId: acc.accountId,
+    email: acc.email,
+    patient: acc.patient,
+    patientId: acc.patientId,
+    closestPharmacy: acc.closestPharmacy,
+    createdAt: acc.createdAt,
   });
-}
+});
 
-start().catch((err) => {
-  console.error(err);
-  process.exit(1);
+// ---------- CLINICAL DATA ROUTES ----------
+
+// GET /api/me/prescriptions
+app.get("/api/me/prescriptions", requireAuth, (req, res) => {
+  try {
+    const acc = req.account;
+    res.json({
+      prescriptions: acc.prescriptions || [],
+    });
+  } catch (err) {
+    console.error("Prescriptions error:", err);
+    res.status(500).json({ error: "Could not load prescriptions." });
+  }
+});
+
+// GET /api/me/history
+app.get("/api/me/history", requireAuth, (req, res) => {
+  try {
+    const acc = req.account;
+    res.json({
+      history: acc.history || [],
+    });
+  } catch (err) {
+    console.error("History error:", err);
+    res.status(500).json({ error: "Could not load history." });
+  }
+});
+
+// ---------- PILL TRACKING ROUTES ----------
+
+// GET /api/me/pill-log?date=YYYY-MM-DD
+app.get("/api/me/pill-log", requireAuth, (req, res) => {
+  try {
+    const dateKey = (req.query.date || getDateKey()).toString();
+    const storeKey = `${req.account.patientId}:${dateKey}`;
+    const log = pillLogStore.get(storeKey) || {};
+    res.json({ date: dateKey, log });
+  } catch (err) {
+    console.error("Pill log GET error:", err);
+    res.status(500).json({ error: "Could not fetch pill log." });
+  }
+});
+
+// POST /api/me/pill-log
+// body: { date?: string, rxKey: string, slotId: string, taken: boolean }
+app.post("/api/me/pill-log", requireAuth, (req, res) => {
+  try {
+    const { date, rxKey, slotId, taken } = req.body || {};
+
+    if (!rxKey || !slotId) {
+      return res
+        .status(400)
+        .json({ error: "rxKey and slotId are required." });
+    }
+
+    const dateKey = (date || getDateKey()).toString();
+    const storeKey = `${req.account.patientId}:${dateKey}`;
+
+    const currentDay = pillLogStore.get(storeKey) || {};
+    const rxLog = currentDay[rxKey] || {};
+    const nextTaken = Boolean(taken);
+
+    if (nextTaken) {
+      rxLog[slotId] = {
+        taken: true,
+        takenAt: new Date().toISOString(),
+      };
+    } else {
+      delete rxLog[slotId];
+    }
+
+    const nextDay = { ...currentDay, [rxKey]: rxLog };
+    pillLogStore.set(storeKey, nextDay);
+
+    res.json({ ok: true, date: dateKey, log: nextDay });
+  } catch (err) {
+    console.error("Pill log POST error:", err);
+    res.status(500).json({ error: "Could not update pill log." });
+  }
+});
+
+// ---------- BASIC HEALTH CHECK ----------
+app.get("/", (req, res) => {
+  res.json({ ok: true, service: "MedYou API", time: new Date().toISOString() });
+});
+
+// ---------- START SERVER ----------
+app.listen(PORT, () => {
+  console.log(`MedYou API listening on http://localhost:${PORT}`);
 });

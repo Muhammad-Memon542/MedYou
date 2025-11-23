@@ -16,6 +16,7 @@ const OTC_CATEGORIES = [
 ];
 
 const OTC_MEDICATIONS = [
+  // --- PAIN ---
   {
     id: "acetaminophen-regular",
     name: "Acetaminophen",
@@ -25,7 +26,8 @@ const OTC_MEDICATIONS = [
     category: "pain",
     tags: ["headache", "fever", "muscle pain"],
     commonUse: "Mild to moderate pain and fever relief.",
-    caution: "Follow maximum daily dose. Avoid combining with other acetaminophen products.",
+    caution:
+      "Follow maximum daily dose. Avoid combining with other acetaminophen products.",
     badges: ["Gentle on stomach", "Popular choice"],
   },
   {
@@ -37,7 +39,8 @@ const OTC_MEDICATIONS = [
     category: "pain",
     tags: ["inflammation", "joint pain", "cramps"],
     commonUse: "Pain with inflammation, such as joint and muscle pain.",
-    caution: "Take with food. Ask your doctor if you have kidney, heart, or stomach issues.",
+    caution:
+      "Take with food. Ask your doctor if you have kidney, heart, or stomach issues.",
     badges: ["Anti-inflammatory"],
   },
   {
@@ -53,17 +56,69 @@ const OTC_MEDICATIONS = [
     badges: ["Long-acting"],
   },
   {
-    id: "loratadine-10",
-    name: "Loratadine",
-    brandHint: "Claritin®-style",
-    strength: "10 mg",
-    form: "Tablets",
-    category: "allergy",
-    tags: ["seasonal allergies", "itchy eyes", "sneezing"],
-    commonUse: "Daytime allergy relief without drowsiness for many people.",
-    caution: "Ask your provider before use if pregnant or breastfeeding.",
-    badges: ["Non-drowsy", "Once daily"],
+    id: "acetaminophen-extra",
+    name: "Acetaminophen Extra Strength",
+    brandHint: "Tylenol® Extra Strength",
+    strength: "500 mg",
+    form: "Caplets",
+    category: "pain",
+    tags: ["strong pain", "fever"],
+    commonUse: "Stronger relief for headaches, muscle aches, and fevers.",
+    caution: "Strictly adhere to daily limits to avoid liver damage.",
+    badges: ["High potency"],
   },
+  {
+    id: "muscle-back-relief",
+    name: "Muscle & Back Relief",
+    brandHint: "Robaxacet®-style",
+    strength: "Methocarbamol 400mg",
+    form: "Tablets",
+    category: "pain",
+    tags: ["back pain", "muscle spasm"],
+    commonUse: "Relief of muscle spasms and associated pain.",
+    caution: "May cause drowsiness. Do not drive after taking.",
+    badges: ["Muscle relaxant"],
+  },
+
+  // --- COLD & FLU ---
+  {
+    id: "daytime-cold-relief",
+    name: "Daytime Cold & Flu Relief",
+    brandHint: "DayQuil®-style",
+    strength: "Multi-ingredient",
+    form: "Liquid / capsules",
+    category: "cold",
+    tags: ["cold", "flu", "daytime"],
+    commonUse: "Relief of daytime cold and flu symptoms without drowsiness.",
+    caution: "Check for acetaminophen duplication with other products.",
+    badges: ["Non-drowsy"],
+  },
+  {
+    id: "nighttime-cold-relief",
+    name: "Nighttime Cold & Flu Relief",
+    brandHint: "NyQuil®-style",
+    strength: "Multi-ingredient",
+    form: "Liquid / capsules",
+    category: "cold",
+    tags: ["cold", "flu", "nighttime"],
+    commonUse: "Helps with sleep when cold and flu symptoms keep you up.",
+    caution: "May cause drowsiness. Avoid alcohol and driving.",
+    badges: ["For sleep"],
+  },
+  {
+    id: "saline-nasal-spray",
+    name: "Saline Nasal Spray",
+    brandHint: "Generic saline",
+    strength: "0.65%",
+    form: "Nasal spray",
+    category: "cold",
+    tags: ["congestion", "dry nose"],
+    commonUse: "Moisturizes dry nasal passages and helps clear congestion.",
+    caution: "Generally safe. Follow package instructions.",
+    badges: ["Non-medicated"],
+  },
+
+  // --- ALLERGY ---
   {
     id: "cetirizine-10",
     name: "Cetirizine",
@@ -71,120 +126,148 @@ const OTC_MEDICATIONS = [
     strength: "10 mg",
     form: "Tablets",
     category: "allergy",
-    tags: ["allergies", "hives"],
-    commonUse: "Allergy and hives relief, may cause some drowsiness.",
-    caution: "Use caution with driving until you know how it affects you.",
-    badges: ["Potent relief"],
-  },
-  {
-    id: "dextromethorphan",
-    name: "Dextromethorphan",
-    brandHint: "DM cough syrup-style",
-    strength: "Varies (10–20 mg per dose)",
-    form: "Syrup / liquid gels",
-    category: "cold",
-    tags: ["dry cough", "night-time"],
-    commonUse: "Short-term relief of dry, hacking cough.",
-    caution: "Do not combine with certain antidepressants (MAOIs / SSRIs). Ask your pharmacist.",
-    badges: ["Dry cough"],
-  },
-  {
-    id: "glycerin-saline-nasal",
-    name: "Saline Nasal Spray",
-    brandHint: "Generic",
-    strength: "Isotonic saline",
-    form: "Nasal spray",
-    category: "cold",
-    tags: ["congestion", "dry nose"],
-    commonUse: "Moisturizes dry nasal passages and gently helps with congestion.",
-    caution: "Usually safe for most people. Check if you’ve had recent nasal surgery.",
-    badges: ["Drug-free"],
-  },
-  {
-    id: "omeprazole-20",
-    name: "Omeprazole",
-    brandHint: "Prilosec®-style",
-    strength: "20 mg",
-    form: "Delayed-release capsules",
-    category: "stomach",
-    tags: ["heartburn", "acid reflux"],
-    commonUse: "Short-term treatment of frequent heartburn.",
-    caution: "Not for immediate relief. Discuss long-term use with your provider.",
+    tags: ["seasonal allergies", "itchy eyes"],
+    commonUse: "Allergic rhinitis and itchy eyes relief.",
+    caution: "May cause mild drowsiness in some people.",
     badges: ["Once daily"],
   },
   {
-    id: "antacid-chewable",
-    name: "Antacid Chewables",
+    id: "loratadine-10",
+    name: "Loratadine",
+    brandHint: "Claritin®-style",
+    strength: "10 mg",
+    form: "Tablets",
+    category: "allergy",
+    tags: ["hay fever", "allergic rhinitis"],
+    commonUse: "Non-drowsy allergy relief.",
+    caution: "Consult if you have liver disease.",
+    badges: ["Non-drowsy"],
+  },
+  {
+    id: "fluticasone-nasal",
+    name: "Fluticasone Nasal Spray",
+    brandHint: "Flonase®-style",
+    strength: "50 mcg",
+    form: "Nasal spray",
+    category: "allergy",
+    tags: ["stuffy nose", "allergy prevention"],
+    commonUse: "Prevents and relieves allergy-related nasal symptoms.",
+    caution: "Use regularly for best effect. Ask pharmacist about long-term use.",
+    badges: ["Preventive"],
+  },
+
+  // --- STOMACH ---
+  {
+    id: "antacid-chew",
+    name: "Antacid Chewable Tablets",
     brandHint: "Tums®-style",
-    strength: "500–750 mg",
+    strength: "Calcium carbonate 500 mg",
     form: "Chewable tablets",
     category: "stomach",
     tags: ["heartburn", "indigestion"],
-    commonUse: "Fast-acting relief of heartburn and acid indigestion.",
-    caution: "Contains calcium; ask about use if you have kidney disease.",
-    badges: ["Fast relief"],
+    commonUse: "Quick relief of heartburn and sour stomach.",
+    caution: "Watch total calcium intake if on supplements.",
+    badges: ["Fast-acting"],
   },
   {
-    id: "polyethylene-glycol",
-    name: "Polyethylene Glycol 3350",
-    brandHint: "RestoraLAX®-style",
-    strength: "17 g per dose",
-    form: "Powder",
+    id: "famotidine-20",
+    name: "Famotidine",
+    brandHint: "Pepcid AC®-style",
+    strength: "20 mg",
+    form: "Tablets",
     category: "stomach",
-    tags: ["constipation"],
-    commonUse: "Short-term relief of occasional constipation.",
-    caution: "Use as directed; ask pharmacist if symptoms last more than a week.",
-    badges: ["Gentle laxative"],
+    tags: ["heartburn prevention"],
+    commonUse: "Prevents and relieves heartburn associated with acid indigestion.",
+    caution: "Ask your doctor if using longer than 2 weeks.",
+    badges: ["Pre-emptive"],
   },
+
+  // --- SKIN / TOPICAL ---
   {
-    id: "hydrocortisone-1",
-    name: "Hydrocortisone 1% Cream",
-    brandHint: "Generic steroid cream",
-    strength: "1%",
+    id: "hydrocortisone-cream",
+    name: "Hydrocortisone Cream",
+    brandHint: "Cortate®-style",
+    strength: "0.5% / 1%",
     form: "Topical cream",
     category: "skin",
-    tags: ["rash", "itching", "eczema"],
-    commonUse: "Helps reduce itching and redness from minor skin irritations.",
-    caution: "Avoid face/groin unless directed. Do not use on broken skin.",
-    badges: ["Topical steroid"],
+    tags: ["itch", "rash"],
+    commonUse: "Temporary relief of minor skin irritations and rashes.",
+    caution: "Avoid long-term use on large areas without medical advice.",
+    badges: ["Targeted relief"],
   },
   {
-    id: "clotrimazole-cream",
-    name: "Clotrimazole Cream",
-    brandHint: "Canesten®-style",
-    strength: "1%",
-    form: "Topical cream",
+    id: "triple-antibiotic",
+    name: "Triple Antibiotic Ointment",
+    brandHint: "Polysporin®-style",
+    strength: "Multi-ingredient",
+    form: "Ointment",
     category: "skin",
-    tags: ["athlete’s foot", "fungal infection"],
-    commonUse: "Treats certain fungal skin infections like athlete’s foot.",
-    caution: "Use for the full course even if symptoms improve.",
-    badges: ["Antifungal"],
+    tags: ["cuts", "scrapes"],
+    commonUse: "Prevents infection in minor cuts, scrapes, and burns.",
+    caution: "Stop use if rash or irritation develops.",
+    badges: ["First-aid staple"],
   },
+
+  // --- SUPPLEMENTS ---
   {
     id: "vitamin-d-1000",
     name: "Vitamin D",
-    brandHint: "Generic",
-    strength: "1,000 IU",
-    form: "Tablets / softgels",
+    brandHint: "Vitamin D3",
+    strength: "1000 IU",
+    form: "Softgels / tablets",
     category: "supplements",
-    tags: ["bone health"],
-    commonUse: "Supports bone health and vitamin D levels.",
-    caution: "High doses should be supervised by a provider.",
-    badges: ["Daily supplement"],
+    tags: ["bone health", "immune"],
+    commonUse: "Supports bone health and immune function.",
+    caution: "Check with your doctor for high doses.",
+    badges: ["Daily support"],
   },
   {
-    id: "multivitamin-adult",
-    name: "Adult Multivitamin",
-    brandHint: "Centrum®-style",
-    strength: "Once daily",
+    id: "vitamin-b-complex",
+    name: "Vitamin B-Complex",
+    brandHint: "B-Complex",
+    strength: "Varied",
+    form: "Tablets / capsules",
+    category: "supplements",
+    tags: ["energy", "stress"],
+    commonUse: "Helps support energy metabolism and stress response.",
+    caution: "May cause bright yellow urine (normal).",
+    badges: ["Energy support"],
+  },
+  {
+    id: "magnesium-oxide",
+    name: "Magnesium",
+    brandHint: "Magnesium oxide",
+    strength: "250-400 mg",
     form: "Tablets",
     category: "supplements",
-    tags: ["general health"],
-    commonUse: "Broad nutritional support for adults.",
-    caution: "Not a replacement for a balanced diet.",
-    badges: ["Once daily"],
+    tags: ["muscle function", "relaxation"],
+    commonUse:
+      "Helps in tissue formation and proper muscle function.",
+    caution: "May cause loose stools at higher doses.",
+    badges: ["Muscle support"],
   },
 ];
+
+// ====== SIMPLE DAILY SCHEDULE HELPERS FOR PILL TRACKING ======
+const SCHEDULE_SLOTS = [
+  { id: "morning", label: "Morning", time: "08:00" },
+  { id: "midday", label: "Midday", time: "12:00" },
+  { id: "evening", label: "Evening", time: "18:00" },
+  { id: "bedtime", label: "Bedtime", time: "22:00" },
+];
+
+const getDateKey = (date = new Date()) => date.toISOString().slice(0, 10);
+
+/**
+ * Build a simple schedule for a prescription based on how many times per day
+ * it should be taken. For now we just map 1–4 daily doses onto
+ * Morning / Midday / Evening / Bedtime.
+ */
+const buildScheduleForRx = (rx) => {
+  const dosesPerDay =
+    typeof rx.dailyDoses === "number" && rx.dailyDoses > 0 ? rx.dailyDoses : 1;
+  return SCHEDULE_SLOTS.slice(0, Math.min(dosesPerDay, SCHEDULE_SLOTS.length));
+};
 
 export const Dashboard = () => {
   const [loading, setLoading] = useState(true);
@@ -196,11 +279,15 @@ export const Dashboard = () => {
   const [activeTab, setActiveTab] = useState("today"); // 'today' | 'browse'
   const [toastMessage, setToastMessage] = useState("");
   const [toastVisible, setToastVisible] = useState(false);
+  const [pillLog, setPillLog] = useState({});
 
   // browse tab state
   const [selectedCondition, setSelectedCondition] = useState("all");
   const [searchQuery, setSearchQuery] = useState("");
   const [otcCart, setOtcCart] = useState([]);
+
+  // discussion list state
+  const [discussionList, setDiscussionList] = useState([]);
 
   const navigate = useNavigate();
 
@@ -215,32 +302,63 @@ export const Dashboard = () => {
 
     const fetchData = async () => {
       try {
-        const headers = { Authorization: `Bearer ${token}` };
+        const headers = {
+          Authorization: `Bearer ${token}`,
+        };
 
+        // correct routes: /api/me/prescriptions and /api/me/history
         const [rxRes, hxRes] = await Promise.all([
           fetch("http://localhost:4000/api/me/prescriptions", { headers }),
           fetch("http://localhost:4000/api/me/history", { headers }),
         ]);
 
         if (!rxRes.ok || !hxRes.ok) {
-          throw new Error("Could not load records from MedYou API.");
+          throw new Error("Failed to load prescriptions or history.");
         }
 
         const rxData = await rxRes.json();
         const hxData = await hxRes.json();
 
-        setPrescriptions(rxData.prescriptions || []);
-        setHistory(hxData.history || []);
+        setPrescriptions(Array.isArray(rxData.prescriptions) ? rxData.prescriptions : []);
+        setHistory(Array.isArray(hxData.history) ? hxData.history : []);
         setError("");
       } catch (err) {
-        console.error(err);
-        setError("Something went wrong while loading your records.");
+        console.warn("API load failed, using empty data for UI demo", err);
+        setPrescriptions([]);
+        setHistory([]);
+        setError("Could not load your data. Please try again.");
       } finally {
         setLoading(false);
       }
     };
 
     fetchData();
+  }, []);
+
+  // load discussion list from localStorage on mount
+  useEffect(() => {
+    try {
+      const raw = localStorage.getItem("medyou_discussion_list") || "[]";
+      const list = JSON.parse(raw);
+      setDiscussionList(Array.isArray(list) ? list : []);
+    } catch {
+      setDiscussionList([]);
+    }
+  }, []);
+
+  // load pill tracking log from localStorage on mount
+  useEffect(() => {
+    try {
+      const raw = localStorage.getItem("medyou_pill_log");
+      if (!raw) {
+        setPillLog({});
+        return;
+      }
+      const parsed = JSON.parse(raw);
+      setPillLog(parsed && typeof parsed === "object" ? parsed : {});
+    } catch {
+      setPillLog({});
+    }
   }, []);
 
   // ====== ACCOUNT INFO FROM LOCALSTORAGE ======
@@ -272,41 +390,38 @@ export const Dashboard = () => {
     return "MY";
   })();
 
-  // ====== SUMMARY METRICS BASED ON REAL PRESCRIPTIONS ======
+  // ====== SUMMARY METRICS ======
+  const todayKey = getDateKey();
+  const todayLabel = new Date().toLocaleDateString(undefined, {
+    month: "short",
+    day: "numeric",
+  });
+
   const summary = (() => {
     let dosesToday = 0;
+    let dosesTakenToday = 0;
     let lowStock = 0;
 
     prescriptions.forEach((rx) => {
-      // Try to infer "doses per day" from common field names; default = 1
-      const dosesPerDay =
-        (typeof rx.dailyDoses === "number" && rx.dailyDoses) ||
-        (typeof rx.dosesPerDay === "number" && rx.dosesPerDay) ||
-        (typeof rx.timesPerDay === "number" && rx.timesPerDay) ||
-        1;
+      const schedule = buildScheduleForRx(rx);
+      dosesToday += schedule.length;
 
-      dosesToday += dosesPerDay;
+      const rxLog =
+        pillLog?.[rx.id]?.[todayKey] || {};
+      schedule.forEach((slot) => {
+        if (rxLog[slot.id]?.takenAt) {
+          dosesTakenToday += 1;
+        }
+      });
 
-      // Try a few field names that might store remaining pills / inventory
       const remaining =
-        typeof rx.remainingPills === "number"
-          ? rx.remainingPills
-          : typeof rx.pillsRemaining === "number"
-          ? rx.pillsRemaining
-          : typeof rx.pillsLeft === "number"
-          ? rx.pillsLeft
-          : typeof rx.inventory === "number"
-          ? rx.inventory
-          : typeof rx.quantityRemaining === "number"
-          ? rx.quantityRemaining
-          : null;
+        typeof rx.remainingPills === "number" ? rx.remainingPills : null;
 
       if (typeof remaining === "number" && remaining <= 5) {
         lowStock += 1;
       }
     });
 
-    // Discussion list is purely front-end and can still use localStorage
     let discussionItems = 0;
     try {
       const list = JSON.parse(
@@ -317,7 +432,7 @@ export const Dashboard = () => {
       discussionItems = 0;
     }
 
-    return { dosesToday, lowStock, discussionItems };
+    return { dosesToday, dosesTakenToday, lowStock, discussionItems };
   })();
 
   // ====== HANDLERS ======
@@ -342,27 +457,62 @@ export const Dashboard = () => {
     setTimeout(() => setToastVisible(false), 2500);
   };
 
+  // mark/unmark a scheduled dose for today
+  const handleToggleDose = (rxId, slotId) => {
+    setPillLog((prev) => {
+      const dateKey = getDateKey();
+      const prevForRx = prev[rxId] || {};
+      const prevForDate = prevForRx[dateKey] || {};
+      const alreadyTaken = !!prevForDate[slotId];
+
+      const nextForDate = { ...prevForDate };
+      if (alreadyTaken) {
+        delete nextForDate[slotId];
+      } else {
+        nextForDate[slotId] = { takenAt: new Date().toISOString() };
+      }
+
+      const nextForRx = { ...prevForRx, [dateKey]: nextForDate };
+      if (Object.keys(nextForDate).length === 0) {
+        delete nextForRx[dateKey];
+      }
+
+      const nextLog = { ...prev, [rxId]: nextForRx };
+      if (Object.keys(nextForRx).length === 0) {
+        delete nextLog[rxId];
+      }
+
+      try {
+        localStorage.setItem("medyou_pill_log", JSON.stringify(nextLog));
+      } catch (e) {
+        console.error("Failed to save pill log", e);
+      }
+
+      return { ...nextLog };
+    });
+  };
+
   // ====== BROWSE TAB HELPERS ======
   const filteredMedications = OTC_MEDICATIONS.filter((med) => {
-    const inCategory =
+    const matchCategory =
       selectedCondition === "all" || med.category === selectedCondition;
-    const q = searchQuery.trim().toLowerCase();
-    if (!q) return inCategory;
-    const haystack = [
-      med.name,
-      med.brandHint,
-      med.commonUse,
-      med.tags.join(" "),
-    ]
-      .join(" ")
-      .toLowerCase();
-    return inCategory && haystack.includes(q);
+
+    const query = searchQuery.trim().toLowerCase();
+    if (!query) return matchCategory;
+
+    const inName = med.name.toLowerCase().includes(query);
+    const inBrand = med.brandHint.toLowerCase().includes(query);
+    const inTags = med.tags.some((tag) =>
+      tag.toLowerCase().includes(query)
+    );
+
+    return matchCategory && (inName || inBrand || inTags);
   });
 
   const addToCart = (med) => {
     setOtcCart((prev) => {
       if (prev.some((item) => item.id === med.id)) {
-        showToast("Already in your request list.");
+        showToast("Already in cart.");
         return prev;
       }
       const next = [...prev, med];
@@ -373,29 +523,32 @@ export const Dashboard = () => {
 
   const removeFromCart = (id) => {
     setOtcCart((prev) => prev.filter((item) => item.id !== id));
+    showToast("Removed from cart.");
   };
 
   const handleSendRequest = () => {
     if (otcCart.length === 0) {
-      showToast("Add at least one medication before sending.");
+      showToast("Your cart is empty.");
       return;
     }
-    // In a real build, this would POST to your API.
-    showToast(
-      `Request to ${closestPharmacy} drafted with ${otcCart.length} item(s).`
-    );
+
+    showToast("Request sent to pharmacy (demo).");
     setOtcCart([]);
   };
 
   const handleSaveForDiscussion = (med) => {
     try {
+      const key = `otc-${med.id}`;
+      const label = med.name;
+      const note = med.commonUse;
+
       const raw = localStorage.getItem("medyou_discussion_list") || "[]";
       const list = JSON.parse(raw);
       const safeList = Array.isArray(list) ? list : [];
-      const key = `otc-${med.id}`;
 
       if (safeList.some((item) => item.key === key)) {
-        showToast("Already saved to your discussion list.");
+        showToast("Already in discussion list.");
+        setDiscussionList(safeList);
         return;
       }
 
@@ -403,18 +556,33 @@ export const Dashboard = () => {
         ...safeList,
         {
           key,
-          type: "otc-medication",
-          label: med.name,
-          note: med.commonUse,
-          addedAt: new Date().toISOString(),
+          type: "otc",
+          label,
+          note,
         },
       ];
 
       localStorage.setItem("medyou_discussion_list", JSON.stringify(next));
-      showToast("Saved to discussion list for your pharmacist visit.");
+      setDiscussionList(next);
+      showToast("Saved for discussion.");
     } catch (e) {
       console.error(e);
-      showToast("Could not save right now. Please try again.");
+      showToast("Could not save, try again.");
+    }
+  };
+
+  const handleRemoveDiscussionItem = (key) => {
+    try {
+      const raw = localStorage.getItem("medyou_discussion_list") || "[]";
+      const list = JSON.parse(raw);
+      const safeList = Array.isArray(list) ? list : [];
+      const next = safeList.filter((item) => item.key !== key);
+      localStorage.setItem("medyou_discussion_list", JSON.stringify(next));
+      setDiscussionList(next);
+      showToast("Removed from discussion list.");
+    } catch (e) {
+      console.error(e);
+      showToast("Could not remove. Try again.");
     }
   };
 
@@ -502,87 +670,91 @@ export const Dashboard = () => {
       </nav>
 
       <main className="dashboard-main">
-        {/* ====== TODAY TAB (USES REAL PRESCRIPTIONS) ====== */}
+        {/* ====== TODAY TAB ====== */}
         {activeTab === "today" && (
           <>
-            <section className="today-summary">
-              <div className="summary-card">
-                <div className="summary-icon-wrapper bg-blue">
-                  <span className="summary-icon">📊</span>
-                </div>
-                <div className="summary-text">
-                  <span className="summary-label">Doses today</span>
-                  <span className="summary-value">
-                    {prescriptions.length === 0 && !loading
-                      ? "--"
-                      : summary.dosesToday || "--"}
-                  </span>
-                </div>
-              </div>
-
-              <div className="summary-card">
-                <div className="summary-icon-wrapper bg-orange">
-                  <span className="summary-icon">⚠️</span>
-                </div>
-                <div className="summary-text">
-                  <span className="summary-label">Low on pills</span>
-                  <span className="summary-value">{summary.lowStock}</span>
-                </div>
-              </div>
-
-              <div className="summary-card">
-                <div className="summary-icon-wrapper bg-teal">
-                  <span className="summary-icon">💬</span>
-                </div>
-                <div className="summary-text">
-                  <span className="summary-label">Discussion items</span>
-                  <span className="summary-value">
-                    {summary.discussionItems}
-                  </span>
-                </div>
-              </div>
-            </section>
-
-            {/* HERO */}
             <section className="dashboard-hero">
-              <div className="dashboard-hero-text">
-                <p className="dashboard-eyebrow">Welcome back</p>
-                <h1 className="dashboard-hero-title">Hi {firstName},</h1>
-                <p className="dashboard-hero-sub">
-                  Your medications and medical history are securely linked to{" "}
-                  <strong>{closestPharmacy}</strong>.
-                </p>
-                <p className="dashboard-hero-sub">
-                  Review what’s on file and start a guided check-in with one
-                  tap.
+              <div className="hero-left">
+                <h1 className="hero-title">
+                  Morning check-in, <span>{firstName}</span>
+                </h1>
+                <p className="hero-subtitle">
+                  Track your daily medications, review your history, and
+                  quickly request help from your pharmacy.
                 </p>
 
-                <div className="dashboard-hero-actions">
+                <div className="hero-actions">
                   <button
-                    className="dashboard-primary-cta"
                     type="button"
+                    className="btn-primary"
                     onClick={() => setShowCheckin(true)}
                   >
-                    Start medication check-in
+                    Start a symptom check
                   </button>
+                  <Link to="/" className="btn-ghost">
+                    Back to welcome
+                  </Link>
                 </div>
               </div>
 
-              <div className="dashboard-hero-metrics">
-                <div className="metric-card">
-                  <div className="metric-label">Prescriptions on file</div>
-                  <div className="metric-value">{prescriptions.length}</div>
+              <div className="hero-right">
+                <div className="summary-pill">
+                  <span className="summary-pill-label">Linked pharmacy</span>
+                  <span className="summary-pill-value">
+                    {closestPharmacy}
+                  </span>
                 </div>
-                <div className="metric-card">
-                  <div className="metric-label">History items linked</div>
-                  <div className="metric-value">{history.length}</div>
+                <div className="summary-grid">
+                  <div className="summary-card">
+                    <div className="summary-icon-wrapper bg-blue">
+                      <span className="summary-icon">📊</span>
+                    </div>
+                    <div className="summary-text">
+                      <span className="summary-label">Doses today</span>
+                      <span className="summary-value">
+                        {prescriptions.length === 0 && !loading
+                          ? "--"
+                          : `${summary.dosesTakenToday}/${summary.dosesToday || 0}`}
+                      </span>
+                      <span className="summary-subtext">
+                        Tap a dose in your schedule as you take it.
+                      </span>
+                    </div>
+                  </div>
+
+                  <div className="summary-card">
+                    <div className="summary-icon-wrapper bg-orange">
+                      <span className="summary-icon">⚠️</span>
+                    </div>
+                    <div className="summary-text">
+                      <span className="summary-label">
+                        Prescriptions low on supply
+                      </span>
+                      <span className="summary-value">
+                        {summary.lowStock}
+                      </span>
+                    </div>
+                  </div>
+
+                  <div className="summary-card">
+                    <div className="summary-icon-wrapper bg-teal">
+                      <span className="summary-icon">💬</span>
+                    </div>
+                    <div className="summary-text">
+                      <span className="summary-label">
+                        Saved for discussion
+                      </span>
+                      <span className="summary-value">
+                        {summary.discussionItems}
+                      </span>
+                    </div>
+                  </div>
                 </div>
               </div>
             </section>
 
             {/* GRID: PRESCRIPTIONS + HISTORY */}
             <section className="dashboard-grid">
-              {/* PRESCRIPTIONS */}
               <div className="dashboard-card">
                 <div className="dashboard-card-header">
                   <h2>My medications</h2>
@@ -592,47 +764,96 @@ export const Dashboard = () => {
                 </div>
 
                 {loading && <p className="muted">Loading prescriptions…</p>}
-
                 {!loading && prescriptions.length === 0 && !error && (
-                  <p className="muted">
-                    No prescriptions found for this profile yet.
-                  </p>
+                  <p className="muted">No prescriptions found.</p>
                 )}
-
                 {!loading && prescriptions.length > 0 && (
                   <ul className="list">
-                    {prescriptions.map((rx) => (
-                      <li key={rx.id} className="list-item">
-                        <div className="list-title">
-                          {rx.drug}{" "}
-                          {rx.strength && (
-                            <span className="list-strength">
-                              {rx.strength}
-                            </span>
-                          )}
-                        </div>
-                        {rx.directions && (
-                          <div className="list-sub">
-                            Sig: {rx.directions}
+                    {prescriptions.map((rx) => {
+                      const schedule = buildScheduleForRx(rx);
+                      const rxLogForToday = pillLog?.[rx.id]?.[todayKey] || {};
+
+                      return (
+                        <li key={rx.id} className="list-item">
+                          <div className="list-title">
+                            {rx.drug}{" "}
+                            {rx.strength && (
+                              <span className="list-strength">
+                                {rx.strength}
+                              </span>
+                            )}
                           </div>
-                        )}
-                        <div className="list-meta">
-                          {rx.prescriber && (
-                            <span>Prescriber: {rx.prescriber}</span>
+                          {rx.directions && (
+                            <div className="list-sub">
+                              Sig: {rx.directions}
+                            </div>
                           )}
-                          {rx.pharmacy?.name && (
-                            <span className="list-meta-pill">
-                              {rx.pharmacy.name}
-                            </span>
+                          <div className="list-meta">
+                            {rx.prescriber && (
+                              <span>Prescriber: {rx.prescriber}</span>
+                            )}
+                            {rx.pharmacy?.name && (
+                              <span className="list-meta-pill">
+                                {rx.pharmacy.name}
+                              </span>
+                            )}
+                          </div>
+
+                          {schedule.length > 0 && (
+                            <div className="dose-row">
+                              <div className="dose-row-header">
+                                <span className="dose-row-label">
+                                  Today&apos;s doses
+                                </span>
+                                <span className="dose-row-date">
+                                  {todayLabel}
+                                </span>
+                              </div>
+                              <div className="dose-pill-row">
+                                {schedule.map((slot) => {
+                                  const logEntry = rxLogForToday[slot.id];
+                                  const isTaken = !!logEntry;
+                                  const takenLabel = logEntry
+                                    ? new Date(
+                                        logEntry.takenAt
+                                      ).toLocaleTimeString(undefined, {
+                                        hour: "numeric",
+                                        minute: "2-digit",
+                                      })
+                                    : null;
+
+                                  return (
+                                    <button
+                                      key={slot.id}
+                                      type="button"
+                                      className={`dose-pill-btn ${
+                                        isTaken ? "dose-pill-btn--taken" : ""
+                                      }`}
+                                      onClick={() =>
+                                        handleToggleDose(rx.id, slot.id)
+                                      }
+                                    >
+                                      <span className="dose-pill-time">
+                                        {slot.label}
+                                      </span>
+                                      <span className="dose-pill-status">
+                                        {isTaken
+                                          ? `Taken at ${takenLabel}`
+                                          : "Tap when taken"}
+                                      </span>
+                                    </button>
+                                  );
+                                })}
+                              </div>
+                            </div>
                           )}
-                        </div>
-                      </li>
-                    ))}
+                        </li>
+                      );
+                    })}
                   </ul>
                 )}
               </div>
 
-              {/* HISTORY */}
               <div className="dashboard-card">
                 <div className="dashboard-card-header">
                   <h2>Medical history</h2>
@@ -642,36 +863,30 @@ export const Dashboard = () => {
                 </div>
 
                 {loading && <p className="muted">Loading history…</p>}
-
                 {!loading && history.length === 0 && !error && (
-                  <p className="muted">
-                    No medical history is linked to this profile yet.
-                  </p>
+                  <p className="muted">No linked history yet.</p>
                 )}
-
                 {!loading && history.length > 0 && (
-                  <ul className="list">
+                  <ul className="history-list">
                     {history.map((item) => (
-                      <li key={item.id} className="list-item">
-                        <div className="list-title">
-                          {item.type && (
-                            <span className="list-tag">
-                              {item.type.charAt(0).toUpperCase() +
-                                item.type.slice(1)}
+                      <li key={item.id} className="history-item">
+                        <div className="history-main">
+                          <div className="history-title">{item.title}</div>
+                          {item.description && (
+                            <div className="history-sub">
+                              {item.description}
+                            </div>
+                          )}
+                        </div>
+                        <div className="history-meta">
+                          {item.date && (
+                            <span className="history-meta-pill">
+                              {item.date}
                             </span>
                           )}
-                          {item.description}
-                        </div>
-                        <div className="list-meta">
-                          {item.source && (
-                            <span>Source: {item.source}</span>
-                          )}
-                          {item.recordedAt && (
-                            <span>
-                              Recorded:{" "}
-                              {new Date(
-                                item.recordedAt
-                              ).toLocaleDateString()}
+                          {item.type && (
+                            <span className="history-tag">
+                              {item.type}
                             </span>
                           )}
                         </div>
@@ -682,245 +897,266 @@ export const Dashboard = () => {
               </div>
             </section>
 
-            {/* ERRORS */}
+            {/* ERROR MESSAGE IF NEEDED */}
             {error && (
               <section className="dashboard-error">
                 <p>{error}</p>
-                {!localStorage.getItem("medyou_token") && (
-                  <p>
-                    <Link to="/login">Log in</Link> to view your MedYou
-                    records.
-                  </p>
-                )}
               </section>
             )}
           </>
         )}
 
-        {/* ====== BROWSE TAB: FULL OTC CATALOG + CART ====== */}
+        {/* ====== BROWSE TAB ====== */}
         {activeTab === "browse" && (
-          <section className="browse-layout">
-            {/* LEFT: CONDITIONS / FILTERS */}
-            <div className="dashboard-card browse-filters">
-              <div className="dashboard-card-header">
-                <h2>Browse medications</h2>
-                <span className="pill pill-blue">Over-the-counter</span>
+          <section className="browse-section">
+            <header className="browse-header">
+              <div>
+                <h2>Browse over-the-counter medications</h2>
+                <p className="browse-subtitle">
+                  Build a cart to send as a request to{" "}
+                  <strong>{closestPharmacy}</strong> or save items to your
+                  discussion list.
+                </p>
               </div>
-              <p className="browse-subtitle">
-                Explore common OTC options. You can{" "}
-                <span className="highlight-pill">add to cart</span> to draft a
-                request to <strong>{closestPharmacy}</strong> or{" "}
-                <span className="highlight-pill">save to discuss</span> with
-                your pharmacist.
-              </p>
-
-              <div className="browse-filter-title">Filter by concern</div>
-              <div className="browse-filter-pills">
-                {OTC_CATEGORIES.map((cat) => (
-                  <button
-                    key={cat.id}
-                    type="button"
-                    className={`filter-pill ${
-                      selectedCondition === cat.id ? "filter-pill-active" : ""
-                    }`}
-                    onClick={() => setSelectedCondition(cat.id)}
-                  >
-                    {cat.label}
-                  </button>
-                ))}
-              </div>
-
-              <div className="browse-disclaimer">
-                <div className="disclaimer-dot" />
-                <div>
-                  This catalog is for information only and does not replace
-                  medical advice. Always confirm with your pharmacist or
-                  prescriber.
-                </div>
-              </div>
-            </div>
-
-            {/* MIDDLE: MEDICATION GRID */}
-            <div className="dashboard-card browse-results">
-              <div className="browse-search-row">
-                <div className="browse-search-wrapper">
-                  <span className="browse-search-icon" aria-hidden="true">
-                    🔍
-                  </span>
-                  <input
-                    type="text"
-                    className="browse-search-input"
-                    placeholder="Search by name, brand, or symptom..."
-                    value={searchQuery}
-                    onChange={(e) => setSearchQuery(e.target.value)}
-                  />
-                </div>
-                <span className="browse-count">
+              <div className="browse-header-meta">
+                <span className="badge-soft">
                   {filteredMedications.length} match
                   {filteredMedications.length === 1 ? "" : "es"}
                 </span>
               </div>
+            </header>
 
-              {filteredMedications.length === 0 && (
-                <p className="muted">
-                  No matches yet. Try a different condition or keyword.
-                </p>
-              )}
-
-              {filteredMedications.length > 0 && (
-                <div className="med-grid">
-                  {filteredMedications.map((med) => (
-                    <article key={med.id} className="med-card">
-                      <header className="med-card-header">
-                        <div>
-                          <div className="med-name-row">
-                            <h3 className="med-name">{med.name}</h3>
-                            <span className="badge-soft">OTC</span>
-                          </div>
-                          {med.brandHint && (
-                            <p className="med-brand-hint">
-                              Similar to: {med.brandHint}
-                            </p>
-                          )}
-                        </div>
-                        <div className="med-strength-block">
-                          <div className="med-strength">{med.strength}</div>
-                          <div className="med-form">{med.form}</div>
-                        </div>
-                      </header>
-
-                      <div className="med-chip-row">
-                        {med.badges?.map((b) => (
-                          <span key={b} className="med-chip">
-                            {b}
-                          </span>
-                        ))}
-                        {med.caution && (
-                          <span className="med-chip med-chip-warning">
-                            Use as directed
-                          </span>
-                        )}
-                      </div>
-
-                      <div className="med-card-body">
-                        <p className="med-common-use">{med.commonUse}</p>
-                        {med.caution && (
-                          <p className="med-caution">
-                            <strong>Caution:</strong> {med.caution}
-                          </p>
-                        )}
-                        {med.tags?.length > 0 && (
-                          <p className="med-tags">
-                            Common uses:{" "}
-                            {med.tags.map((tag, idx) => (
-                              <span key={tag} className="med-tag-pill">
-                                {tag}
-                              </span>
-                            ))}
-                          </p>
-                        )}
-                      </div>
-
-                      <div className="med-actions">
-                        <button
-                          type="button"
-                          className="btn-primary med-action-btn"
-                          onClick={() => addToCart(med)}
-                        >
-                          Add to request cart
-                        </button>
-                        <button
-                          type="button"
-                          className="btn-ghost med-action-btn"
-                          onClick={() => handleSaveForDiscussion(med)}
-                        >
-                          Save to discuss with pharmacist
-                        </button>
-                      </div>
-                    </article>
-                  ))}
+            <div className="browse-layout">
+              {/* LEFT: FILTERS */}
+              <aside className="browse-filters">
+                <div className="dashboard-card">
+                  <h3 className="browse-filter-title">Condition</h3>
+                  <div className="browse-filter-pills">
+                    {OTC_CATEGORIES.map((cat) => (
+                      <button
+                        key={cat.id}
+                        type="button"
+                        className={`condition-pill ${
+                          selectedCondition === cat.id ? "active" : ""
+                        }`}
+                        onClick={() => setSelectedCondition(cat.id)}
+                      >
+                        {cat.label}
+                      </button>
+                    ))}
+                  </div>
                 </div>
-              )}
-            </div>
 
-            {/* RIGHT: REQUEST CART */}
-            <aside className="dashboard-card cart-panel">
-              <div className="cart-header">
-                <div>
-                  <h2>Request cart</h2>
-                  <p className="cart-subtitle">
-                    Review OTC items before you send a request to{" "}
-                    <strong>{closestPharmacy}</strong>.
+                <div className="dashboard-card">
+                  <h3 className="browse-filter-title">Search</h3>
+                  <div className="browse-search-wrapper">
+                    <span className="browse-search-icon" aria-hidden="true">
+                      🔍
+                    </span>
+                    <input
+                      type="text"
+                      className="browse-search-input"
+                      placeholder="Search by name, brand, or symptom"
+                      value={searchQuery}
+                      onChange={(e) => setSearchQuery(e.target.value)}
+                    />
+                  </div>
+                  <p className="browse-search-hint">
+                    Ask your pharmacist before starting anything new, especially
+                    if you take other medications.
                   </p>
                 </div>
-                <span className="badge-soft">
-                  {otcCart.length} item{otcCart.length === 1 ? "" : "s"}
-                </span>
+              </aside>
+
+              {/* CENTER: RESULTS */}
+              <div className="browse-results">
+                {filteredMedications.length === 0 ? (
+                  <div className="browse-empty">
+                    <p className="browse-empty-title">No matches.</p>
+                    <p className="browse-empty-text">
+                      Try a different symptom keyword or remove some filters.
+                    </p>
+                  </div>
+                ) : (
+                  <div className="browse-grid">
+                    {filteredMedications.map((med) => (
+                      <article key={med.id} className="browse-card">
+                        <header className="browse-card-header">
+                          <h3 className="browse-card-title">{med.name}</h3>
+                          <p className="browse-card-brand">
+                            {med.brandHint}
+                          </p>
+                        </header>
+                        <p className="browse-card-sub">
+                          {med.strength} • {med.form}
+                        </p>
+                        <p className="browse-card-use">
+                          {med.commonUse}
+                        </p>
+                        <p className="browse-card-caution">
+                          {med.caution}
+                        </p>
+                        <div className="browse-card-tags">
+                          {med.badges.map((badge) => (
+                            <span key={badge} className="browse-badge">
+                              {badge}
+                            </span>
+                          ))}
+                        </div>
+                        <div className="browse-card-tags">
+                          {med.tags.map((tag) => (
+                            <span key={tag} className="browse-tag">
+                              {tag}
+                            </span>
+                          ))}
+                        </div>
+                        <div className="med-actions">
+                          <button
+                            type="button"
+                            className="btn-primary med-action-btn"
+                            onClick={() => addToCart(med)}
+                          >
+                            Add to Cart
+                          </button>
+                          <button
+                            type="button"
+                            className="btn-ghost med-action-btn"
+                            onClick={() => handleSaveForDiscussion(med)}
+                          >
+                            Discuss
+                          </button>
+                        </div>
+                      </article>
+                    ))}
+                  </div>
+                )}
               </div>
 
-              {otcCart.length === 0 && (
-                <div className="cart-empty">
-                  <div className="cart-empty-icon" aria-hidden="true">
-                    🧺
+              {/* RIGHT: CART + DISCUSSION LIST AS SEPARATE CARDS */}
+              <div className="browse-right-column">
+                {/* CART CARD */}
+                <aside className="dashboard-card cart-panel">
+                  <div className="cart-header">
+                    <div>
+                      <h2>Request Cart</h2>
+                      <p className="cart-subtitle">
+                        Draft for <strong>{closestPharmacy}</strong>
+                      </p>
+                    </div>
+                    <span className="badge-soft">
+                      {otcCart.length} item
+                      {otcCart.length === 1 ? "" : "s"}
+                    </span>
                   </div>
-                  <p className="cart-empty-title">Your cart is empty.</p>
-                  <p className="cart-empty-text">
-                    Browse the catalog and add medications you’d like to ask
-                    your pharmacist about.
-                  </p>
-                </div>
-              )}
 
-              {otcCart.length > 0 && (
-                <>
-                  <ul className="cart-list">
-                    {otcCart.map((item) => (
-                      <li key={item.id} className="cart-item">
-                        <div className="cart-item-main">
-                          <div className="cart-item-name">{item.name}</div>
-                          <div className="cart-item-sub">
-                            {item.strength} • {item.form}
-                          </div>
-                          {item.commonUse && (
-                            <div className="cart-item-use">
-                              {item.commonUse}
+                  {otcCart.length === 0 ? (
+                    <div className="cart-empty">
+                      <div className="cart-empty-icon" aria-hidden="true">
+                        🧺
+                      </div>
+                      <p className="cart-empty-title">Your cart is empty</p>
+                      <p className="cart-empty-text">
+                        Add medications from the catalog to draft a request.
+                      </p>
+                    </div>
+                  ) : (
+                    <>
+                      <ul className="cart-list">
+                        {otcCart.map((item) => (
+                          <li key={item.id} className="cart-item">
+                            <div className="cart-item-main">
+                              <div className="cart-item-name">{item.name}</div>
+                              <div className="cart-item-sub">
+                                {item.strength} • {item.form}
+                              </div>
                             </div>
-                          )}
+                            <button
+                              type="button"
+                              className="cart-remove-btn"
+                              onClick={() => removeFromCart(item.id)}
+                              aria-label={`Remove ${item.name} from cart`}
+                            >
+                              ✕
+                            </button>
+                          </li>
+                        ))}
+                      </ul>
+
+                      <div className="cart-footer">
+                        <div className="cart-summary-note">
+                          <div className="cart-summary-label">
+                            Pharmacy Review Required
+                          </div>
+                          <p>
+                            This does not charge your card. Your pharmacist will
+                            approve suitability first.
+                          </p>
                         </div>
                         <button
                           type="button"
-                          className="cart-remove-btn"
-                          onClick={() => removeFromCart(item.id)}
-                          aria-label={`Remove ${item.name} from cart`}
+                          className="btn-primary cart-send-btn"
+                          onClick={handleSendRequest}
                         >
-                          ✕
+                          Send Request
                         </button>
-                      </li>
-                    ))}
-                  </ul>
-
-                  <div className="cart-footer">
-                    <div className="cart-summary-note">
-                      <div className="cart-summary-label">
-                        Draft request only
                       </div>
-                      <p>
-                        This won’t automatically place an order. Your
-                        pharmacist will review and confirm what’s appropriate
-                        for you.
+                    </>
+                  )}
+                </aside>
+
+                {/* DISCUSSION LIST CARD - SEPARATE BOX */}
+                <aside className="dashboard-card discuss-panel">
+                  <div className="discuss-header">
+                    <div>
+                      <h2>Discussion list</h2>
+                      <p className="discuss-subtitle">
+                        Saved items to review with your pharmacist or doctor.
                       </p>
                     </div>
-                    <button
-                      type="button"
-                      className="btn-primary cart-send-btn"
-                      onClick={handleSendRequest}
-                    >
-                      Send request preview to pharmacy
-                    </button>
+                    <span className="badge-soft discuss-badge">
+                      {discussionList.length} item
+                      {discussionList.length === 1 ? "" : "s"}
+                    </span>
                   </div>
-                </>
-              )}
-            </aside>
+
+                  {discussionList.length === 0 ? (
+                    <div className="discuss-empty">
+                      <p>
+                        Use <strong>Discuss</strong> on a medication to save it
+                        here for your next visit.
+                      </p>
+                    </div>
+                  ) : (
+                    <ul className="discuss-list">
+                      {discussionList.map((item) => (
+                        <li key={item.key} className="discuss-item">
+                          <div className="discuss-item-main">
+                            <div className="discuss-item-name">
+                              {item.label}
+                            </div>
+                            {item.note && (
+                              <div className="discuss-item-sub">
+                                {item.note}
+                              </div>
+                            )}
+                          </div>
+                          <button
+                            type="button"
+                            className="discuss-remove-btn"
+                            onClick={() =>
+                              handleRemoveDiscussionItem(item.key)
+                            }
+                            aria-label={`Remove ${item.label} from discussion list`}
+                          >
+                            ×
+                          </button>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </aside>
+              </div>
+            </div>
           </section>
         )}
       </main>
